@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CraftRealms — Minecraft Server</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&family=Nunito:wght@400;600;700&display=swap');
+
+  :root {
+    --bg: #1a1a1a;
+    --bg2: #232323;
+    --bg3: #2d2d2d;
+    --green: #5b8731;
+    --green-light: #7ab542;
+    --green-dark: #3d5c21;
+    --brown: #8b6914;
+    --brown-light: #c09a2a;
+    --brown-dark: #5a4510;
+    --dirt: #6b4c1e;
+    --stone: #888;
+    --text: #e8e0d0;
+    --text-dim: #a09888;
+    --pixel: 4px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ───── NAV ───── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(26,26,26,.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 4px solid #000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 60px;
+  }
+
+  .nav-logo {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    color: var(--green-light);
+    text-shadow: 2px 2px 0 var(--green-dark);
+    letter-spacing: 1px;
+  }
+
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+
+  .nav-links a {
+    font-family: 'VT323', monospace;
+    font-size: 1.2rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color .15s;
+    letter-spacing: 1px;
+  }
+  .nav-links a:hover { color: var(--green-light); }
+
+  /* ───── HERO ───── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  #hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 16px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--green) 0, var(--green) 32px,
+      var(--green-dark) 32px, var(--green-dark) 64px
+    );
+    image-rendering: pixelated;
+  }
+
+  .hero-badge {
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+    letter-spacing: 4px;
+    color: var(--green-light);
+    background: rgba(91,135,49,.15);
+    border: 2px solid var(--green-dark);
+    padding: .25rem 1rem;
+    margin-bottom: 2rem;
+    display: inline-block;
+  }
+
+  h1.hero-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1.6rem, 5vw, 3.2rem);
+    color: #fff;
+    line-height: 1.4;
+    text-shadow: 4px 4px 0 var(--green-dark), 8px 8px 0 rgba(0,0,0,.5);
+    margin-bottom: 1.5rem;
+  }
+  h1.hero-title span { color: var(--green-light); }
+
+  .hero-tagline {
+    font-family: 'VT323', monospace;
+    font-size: 1.5rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-bottom: 2.5rem;
+    max-width: 600px;
+  }
+
+  .hero-ip-block {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 2.5rem;
+  }
+
+  .ip-label {
+    font-family: 'VT323', monospace;
+    font-size: 1rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  .ip-box {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .65rem;
+    background: var(--bg3);
+    border: 4px solid #000;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.5), inset 0 3px 0 rgba(255,255,255,.08);
+    padding: .6rem 1.2rem;
+    color: var(--brown-light);
+    letter-spacing: 2px;
+  }
+
+  .btn-copy {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .55rem;
+    background: var(--brown);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    padding: .75rem 1rem;
+    box-shadow: 0 4px 0 var(--brown-dark), inset 0 1px 0 rgba(255,255,255,.2);
+    letter-spacing: 1px;
+    transition: transform .1s, box-shadow .1s;
+    position: relative;
+    top: 0;
+  }
+  .btn-copy:hover { background: var(--brown-light); }
+  .btn-copy:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brown-dark), inset 0 1px 0 rgba(255,255,255,.2); }
+  .btn-copy.copied { background: var(--green); box-shadow: 0 4px 0 var(--green-dark), inset 0 1px 0 rgba(255,255,255,.2); }
+
+  .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+  .btn-primary {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .6rem;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    padding: 1rem 1.8rem;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 6px 0 var(--green-dark), inset 0 1px 0 rgba(255,255,255,.25);
+    letter-spacing: 1px;
+    transition: transform .1s, box-shadow .1s;
+    position: relative;
+    top: 0;
+  }
+  .btn-primary:hover { background: var(--green-light); }
+  .btn-primary:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--green-dark), inset 0 1px 0 rgba(255,255,255,.25); }
+
+  .btn-secondary {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .6rem;
+    background: transparent;
+    color: var(--text-dim);
+    border: 4px solid var(--stone);
+    cursor: pointer;
+    padding: .9rem 1.8rem;
+    text-decoration: none;
+    display: inline-block;
+    letter-spacing: 1px;
+    transition: border-color .15s, color .15s;
+  }
+  .btn-secondary:hover { border-color: var(--text); color: var(--text); }
+
+  .player-count {
+    margin-top: 3rem;
+    font-family: 'VT323', monospace;
+    font-size: 1rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .pulse-dot {
+    width: 10px; height: 10px;
+    background: var(--green-light);
+    border-radius: 50%;
+    animation: pulse 1.8s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .4; transform: scale(.7); }
+  }
+
+  /* ───── SECTIONS ───── */
+  section { padding: 5rem 2rem; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+
+  .section-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .55rem;
+    color: var(--green-light);
+    letter-spacing: 4px;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  h2.section-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    color: #fff;
+    line-height: 1.5;
+    text-shadow: 3px 3px 0 rgba(0,0,0,.5);
+    margin-bottom: 2.5rem;
+  }
+
+  /* ───── ABOUT ───── */
+  #about { background: var(--bg2); border-top: 4px solid #111; border-bottom: 4px solid #111; }
+
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+
+  .about-text p { color: var(--text-dim); margin-bottom: 1rem; font-size: 1.05rem; }
+  .about-text strong { color: var(--green-light); font-weight: 700; }
+
+  .about-pixels {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    aspect-ratio: 1;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+  .px-block { aspect-ratio: 1; border-radius: 1px; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+
+  .stat-card {
+    background: var(--bg3);
+    border: 4px solid #000;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.08);
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1rem;
+    color: var(--green-light);
+    display: block;
+    margin-bottom: .25rem;
+  }
+
+  .stat-label { font-family: 'VT323', monospace; font-size: 1rem; color: var(--text-dim); letter-spacing: 1px; }
+
+  /* ───── FEATURES ───── */
+  #features { background: var(--bg); }
+
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+
+  .feature-card {
+    background: var(--bg3);
+    border: 4px solid #000;
+    box-shadow: 0 6px 0 #000, inset 0 -4px 0 rgba(0,0,0,.4), inset 0 4px 0 rgba(255,255,255,.08);
+    padding: 1.8rem 1.5rem;
+    transition: transform .15s, box-shadow .15s;
+    cursor: default;
+    position: relative;
+    top: 0;
+  }
+  .feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 0 #000, inset 0 -4px 0 rgba(0,0,0,.4), inset 0 4px 0 rgba(255,255,255,.08);
+  }
+
+  .feature-icon { font-size: 2.5rem; display: block; margin-bottom: 1rem; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.5)); }
+
+  .feature-card h3 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .6rem;
+    color: var(--green-light);
+    line-height: 1.6;
+    margin-bottom: .75rem;
+  }
+
+  .feature-card p { font-size: .9rem; color: var(--text-dim); line-height: 1.6; }
+
+  .feature-card .card-tag {
+    display: inline-block;
+    font-family: 'VT323', monospace;
+    font-size: .85rem;
+    letter-spacing: 1px;
+    color: var(--brown-light);
+    background: rgba(139,105,20,.15);
+    border: 2px solid var(--brown-dark);
+    padding: .1rem .5rem;
+    margin-top: .75rem;
+  }
+
+  /* ───── RULES ───── */
+  #rules { background: var(--bg2); border-top: 4px solid #111; border-bottom: 4px solid #111; }
+
+  .rules-list { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+
+  .rules-list li {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+    background: var(--bg3);
+    border: 4px solid #000;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.08);
+    padding: 1rem 1.2rem;
+    transition: border-color .15s;
+  }
+  .rules-list li:hover { border-color: var(--green-dark); }
+
+  .rule-num {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .7rem;
+    color: var(--green-light);
+    background: rgba(91,135,49,.15);
+    border: 2px solid var(--green-dark);
+    min-width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rule-text { font-size: 1rem; color: var(--text); padding-top: .25rem; }
+  .rule-text strong { color: var(--green-light); }
+
+  /* ───── HOW TO JOIN ───── */
+  #join { background: var(--bg); }
+
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+
+  .step-card {
+    background: var(--bg3);
+    border: 4px solid #000;
+    box-shadow: 0 6px 0 #000, inset 0 -4px 0 rgba(0,0,0,.4), inset 0 4px 0 rgba(255,255,255,.08);
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .step-num {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.8rem;
+    color: var(--brown-light);
+    text-shadow: 3px 3px 0 var(--brown-dark);
+    display: block;
+    margin-bottom: .75rem;
+    line-height: 1;
+  }
+
+  .step-card h3 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .55rem;
+    color: #fff;
+    line-height: 1.7;
+    margin-bottom: .5rem;
+  }
+
+  .step-card p { font-size: .85rem; color: var(--text-dim); }
+
+  .join-cta {
+    margin-top: 3rem;
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--brown-dark) 100%);
+    border: 4px solid #000;
+    box-shadow: 0 6px 0 #000, inset 0 -4px 0 rgba(0,0,0,.3), inset 0 4px 0 rgba(255,255,255,.1);
+    padding: 2.5rem;
+    text-align: center;
+  }
+
+  .join-cta h3 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(.7rem, 2vw, 1rem);
+    color: #fff;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .join-cta .ip-display {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(.6rem, 1.5vw, .85rem);
+    color: var(--brown-light);
+    background: rgba(0,0,0,.4);
+    display: inline-block;
+    padding: .75rem 2rem;
+    border: 4px solid var(--brown-dark);
+    margin-bottom: 1.5rem;
+    letter-spacing: 2px;
+  }
+
+  /* ───── FOOTER ───── */
+  footer { background: #111; border-top: 4px solid #000; padding: 3rem 2rem 2rem; }
+
+  .footer-inner { max-width: 1100px; margin: 0 auto; }
+
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; margin-bottom: 2rem; }
+
+  .footer-brand h3 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .6rem;
+    color: var(--green-light);
+    margin-bottom: .75rem;
+    line-height: 1.6;
+  }
+  .footer-brand p { font-size: .9rem; color: var(--text-dim); }
+
+  .footer-col h4 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: .5rem;
+    color: #fff;
+    margin-bottom: 1rem;
+    letter-spacing: 1px;
+    line-height: 1.6;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: .5rem; }
+  .footer-col ul a { font-size: .9rem; color: var(--text-dim); text-decoration: none; transition: color .15s; }
+  .footer-col ul a:hover { color: var(--green-light); }
+
+  .footer-bottom {
+    border-top: 2px solid #222;
+    padding-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-bottom p { font-size: .8rem; color: #555; }
+  .footer-bottom .mc-disclaimer { font-size: .75rem; color: #444; }
+
+  /* ───── DIVIDERS ───── */
+  .grass-divider {
+    height: 20px;
+    background: repeating-linear-gradient(90deg, var(--green) 0, var(--green) 32px, var(--green-dark) 32px, var(--green-dark) 64px);
+    border-top: 4px solid var(--green-light);
+    border-bottom: 4px solid var(--green-dark);
+    image-rendering: pixelated;
+  }
+
+  .dirt-divider {
+    height: 20px;
+    background: repeating-linear-gradient(90deg, var(--dirt) 0, var(--dirt) 24px, #5a3c14 24px, #5a3c14 48px);
+    border-top: 4px solid var(--brown);
+    border-bottom: 4px solid var(--brown-dark);
+    image-rendering: pixelated;
+  }
+
+  /* ───── SCROLL REVEAL ───── */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .5s ease, transform .5s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ───── RESPONSIVE ───── */
+  @media (max-width: 768px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    .about-grid { grid-template-columns: 1fr; }
+    .about-pixels { display: none; }
+    .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .footer-bottom { flex-direction: column; text-align: center; }
+    .hero-ip-block { flex-direction: column; align-items: center; }
+  }
+
+  @media (max-width: 480px) {
+    .stat-grid { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⛏ CraftRealms</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#rules">Rules</a></li>
+    <li><a href="#join">Join</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">⚔ SURVIVAL &nbsp;|&nbsp; COMMUNITY &nbsp;|&nbsp; ADVENTURE ⚔</div>
+  <h1 class="hero-title">CRAFT<br><span>REALMS</span></h1>
+  <p class="hero-tagline">Build. Survive. Thrive. Your next adventure starts here.</p>
+
+  <div class="hero-ip-block">
+    <span class="ip-label">SERVER IP →</span>
+    <div class="ip-box" id="serverIP">play.craftrealms.net</div>
+    <button class="btn-copy" id="copyBtn" onclick="copyIP()">COPY IP</button>
+  </div>
+
+  <div class="hero-ctas">
+    <a href="#join" class="btn-primary">▶ JOIN NOW</a>
+    <a href="#about" class="btn-secondary">LEARN MORE</a>
+  </div>
+
+  <div class="player-count">
+    <span class="pulse-dot"></span>
+    <span id="playerCount">247 players online right now</span>
+  </div>
+</section>
+
+<div class="grass-divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <span class="section-label">// ABOUT THE SERVER</span>
+        <h2 class="section-title">A World Built<br>for Everyone</h2>
+        <p>Welcome to <strong>CraftRealms</strong> — a survival Minecraft server where adventure meets community. Whether you're a seasoned veteran or placing your very first block, this is your home.</p>
+        <p>We run <strong>pure survival mode</strong> with hand-crafted custom plugins that add depth without breaking the vanilla feel. Our staff team works around the clock to keep things fair, fun, and grief-free.</p>
+        <p>Join thousands of players who have made CraftRealms their home. Build your empire, trade with neighbors, and make memories that last.</p>
+        <div class="stat-grid">
+          <div class="stat-card"><span class="stat-num">12K+</span><span class="stat-label">Registered Players</span></div>
+          <div class="stat-card"><span class="stat-num">247</span><span class="stat-label">Online Now</span></div>
+          <div class="stat-card"><span class="stat-num">3 YRS</span><span class="stat-label">Running Strong</span></div>
+          <div class="stat-card"><span class="stat-num">99.9%</span><span class="stat-label">Uptime</span></div>
+        </div>
+      </div>
+      <div class="about-pixels" id="pixelGrid" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<div class="dirt-divider"></div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-inner">
+    <span class="section-label">// WHAT WE OFFER</span>
+    <h2 class="section-title">Server Features</h2>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <span class="feature-icon">✨</span>
+        <h3>CUSTOM ENCHANTMENTS</h3>
+        <p>Over 80 unique enchantments not found in vanilla Minecraft. Charge your gear with legendary powers and dominate the wild.</p>
+        <span class="card-tag">MAGIC SYSTEM</span>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🏪</span>
+        <h3>PLAYER SHOPS</h3>
+        <p>Set up your own shop anywhere in the world. Buy, sell, and trade with other players using our live economy system.</p>
+        <span class="card-tag">ECONOMY</span>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🎉</span>
+        <h3>WEEKLY EVENTS</h3>
+        <p>New events every week — building contests, PvP tournaments, treasure hunts, and more. Win exclusive prizes and bragging rights.</p>
+        <span class="card-tag">COMMUNITY</span>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🛡</span>
+        <h3>ANTI-GRIEF PROTECTION</h3>
+        <p>Your builds are safe. Our advanced protection system logs every block interaction and lets you claim land as your own.</p>
+        <span class="card-tag">SECURITY</span>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🌍</span>
+        <h3>CUSTOM WORLD</h3>
+        <p>Explore a specially-generated world with extra biomes, dungeons, and hidden secrets waiting to be discovered.</p>
+        <span class="card-tag">EXPLORATION</span>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">⚡</span>
+        <h3>SKILL SYSTEM</h3>
+        <p>Level up your Mining, Farming, Combat, and more. Unlock powerful perks as you master each skill tree.</p>
+        <span class="card-tag">PROGRESSION</span>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🏘</span>
+        <h3>TOWNS & NATIONS</h3>
+        <p>Found a town, recruit residents, build a nation, and declare allies or enemies in a player-driven political world.</p>
+        <span class="card-tag">POLITICS</span>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🏆</span>
+        <h3>SEASON RANKS</h3>
+        <p>Climb the leaderboards each season. Top players earn exclusive cosmetics, titles, and perks that show off your status.</p>
+        <span class="card-tag">COMPETITIVE</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="grass-divider"></div>
+
+<!-- RULES -->
+<section id="rules">
+  <div class="section-inner">
+    <span class="section-label">// THE RULEBOOK</span>
+    <h2 class="section-title">Server Rules</h2>
+    <ol class="rules-list">
+      <li class="reveal">
+        <span class="rule-num">1</span>
+        <span class="rule-text"><strong>Be respectful.</strong> Treat every player with kindness. Harassment, hate speech, and discrimination of any kind will result in an immediate ban.</span>
+      </li>
+      <li class="reveal">
+        <span class="rule-num">2</span>
+        <span class="rule-text"><strong>No griefing or stealing.</strong> Destroying or taking from other players' builds or chests — claimed or unclaimed — is strictly forbidden.</span>
+      </li>
+      <li class="reveal">
+        <span class="rule-num">3</span>
+        <span class="rule-text"><strong>No cheating or hacking.</strong> Modified clients, X-ray resource packs, duplication exploits, or any unfair advantage are prohibited.</span>
+      </li>
+      <li class="reveal">
+        <span class="rule-num">4</span>
+        <span class="rule-text"><strong>Keep chat clean.</strong> No spamming, excessive caps, advertising other servers, or sharing personal information.</span>
+      </li>
+      <li class="reveal">
+        <span class="rule-num">5</span>
+        <span class="rule-text"><strong>Respect the economy.</strong> Market manipulation, scamming, or price gouging to ruin the game for others is not allowed.</span>
+      </li>
+      <li class="reveal">
+        <span class="rule-num">6</span>
+        <span class="rule-text"><strong>No AFK farming machines.</strong> Automated farms that cause significant server lag or exploit mechanics unfairly are prohibited.</span>
+      </li>
+      <li class="reveal">
+        <span class="rule-num">7</span>
+        <span class="rule-text"><strong>Listen to staff.</strong> Staff decisions are final. If you disagree, open a ticket — never argue in public chat.</span>
+      </li>
+      <li class="reveal">
+        <span class="rule-num">8</span>
+        <span class="rule-text"><strong>Have fun!</strong> This is a community. Support each other, help newcomers, and make CraftRealms a place everyone loves.</span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<div class="dirt-divider"></div>
+
+<!-- HOW TO JOIN -->
+<section id="join">
+  <div class="section-inner">
+    <span class="section-label">// GET STARTED</span>
+    <h2 class="section-title">How to Join</h2>
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <span class="step-num">01</span>
+        <h3>OPEN MINECRAFT</h3>
+        <p>Launch Minecraft Java Edition (1.20+) on your computer. Bedrock coming soon!</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-num">02</span>
+        <h3>CLICK MULTIPLAYER</h3>
+        <p>From the main menu, select "Multiplayer" to access the server browser.</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-num">03</span>
+        <h3>ADD SERVER</h3>
+        <p>Click "Add Server" and give it any name you like. CraftRealms works great!</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-num">04</span>
+        <h3>PASTE IP & CONNECT</h3>
+        <p>Enter the server address below, hit Done, then double-click to join. See you in-game!</p>
+      </div>
+    </div>
+    <div class="join-cta reveal">
+      <h3>Ready to play? Paste this into Minecraft:</h3>
+      <div class="ip-display">play.craftrealms.net</div>
+      <br>
+      <button class="btn-primary" onclick="copyIP()">⛏ COPY SERVER IP</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h3>⛏ CRAFTREALMS</h3>
+        <p>A Minecraft survival server where legends are built one block at a time. Join our community and start your adventure today.</p>
+      </div>
+      <div class="footer-col">
+        <h4>NAVIGATE</h4>
+        <ul>
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#rules">Rules</a></li>
+          <li><a href="#join">How to Join</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>COMMUNITY</h4>
+        <ul>
+          <li><a href="#">Discord Server</a></li>
+          <li><a href="#">Forums</a></li>
+          <li><a href="#">Live Map</a></li>
+          <li><a href="#">Vote for Us</a></li>
+          <li><a href="#">Staff Applications</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 CraftRealms. All rights reserved.</p>
+      <p class="mc-disclaimer">Not affiliated with Mojang Studios or Microsoft.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const SERVER_IP = 'play.craftrealms.net';
+
+  function copyIP() {
+    navigator.clipboard.writeText(SERVER_IP).then(() => {
+      const btn = document.getElementById('copyBtn');
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = '✔ COPIED!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+      }
+    }).catch(() => {
+      const el = document.createElement('textarea');
+      el.value = SERVER_IP;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    });
+  }
+
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  const pixelGrid = document.getElementById('pixelGrid');
+  if (pixelGrid) {
+    const scene = [
+      's','s','s','s','s','s','s','s',
+      's','s','s','s','s','s','s','s',
+      's','g','g','g','s','s','s','s',
+      'g','g','G','g','g','s','s','s',
+      'd','d','d','d','d','d','s','s',
+      'd','D','d','d','d','d','d','s',
+      'r','r','r','r','r','r','r','r',
+      'R','r','R','r','r','R','r','R',
+    ];
+    const cMap = { 's':'#87ceeb','g':'#5b8731','G':'#7ab542','d':'#8b6914','D':'#c09a2a','r':'#555','R':'#777' };
+    scene.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'px-block';
+      div.style.background = cMap[c] || '#333';
+      pixelGrid.appendChild(div);
+    });
+  }
+
+  let count = 247;
+  setInterval(() => {
+    const delta = Math.floor(Math.random() * 5) - 2;
+    count = Math.max(200, Math.min(300, count + delta));
+    const el = document.getElementById('playerCount');
+    if (el) el.textContent = `${count} players online right now`;
+  }, 4000);
+</script>
+</body>
+</html>
